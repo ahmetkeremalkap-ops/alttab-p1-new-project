@@ -1,7 +1,8 @@
-// Katılımcı tablosu: her satırda check-in butonu veya check-in saati bulunur.
+// Katılımcı listesi: her satırda check-in butonu veya check-in saati bulunur.
 import { cancelRegistrationAction, checkInAction } from "@/app/actions";
 import { formatTime } from "@/lib/format";
 import type { Registration } from "@/lib/types";
+import { CancelButton } from "./CancelButton";
 
 export function AttendeeList({
   registrations,
@@ -9,57 +10,57 @@ export function AttendeeList({
   registrations: Registration[];
 }) {
   if (registrations.length === 0) {
-    return <p className="muted">Henüz kayıtlı katılımcı yok.</p>;
+    return (
+      <p className="muted">
+        Henüz kayıtlı katılımcı yok. Kayıt formundan ilk katılımcıyı ekleyin.
+      </p>
+    );
   }
 
   return (
-    <div className="table-wrapper">
-      <table>
-        <thead>
-          <tr>
-            <th>Ad soyad</th>
-            <th>E-posta</th>
-            <th>Check-in</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          {registrations.map((registration) => (
-            <tr key={registration.id}>
-              <td>{registration.fullName}</td>
-              <td>{registration.email}</td>
-              <td>
-                <CheckInCell registration={registration} />
-              </td>
-              <td>
-                <CancelCell registration={registration} />
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <ul className="attendee-list">
+      {registrations.map((registration) => (
+        <li key={registration.id} className="attendee">
+          <div className="attendee__info">
+            <span className="attendee__name">{registration.fullName}</span>
+            <span className="attendee__email">{registration.email}</span>
+          </div>
+          <div className="attendee__actions">
+            <CheckInCell registration={registration} />
+            <CancelCell registration={registration} />
+          </div>
+        </li>
+      ))}
+    </ul>
   );
 }
 
 function CheckInCell({ registration }: { registration: Registration }) {
-  const { id, eventId, checkedInAt } = registration;
-  if (checkedInAt) return formatTime(checkedInAt);
+  const { id, eventId, fullName, checkedInAt } = registration;
+  if (checkedInAt) {
+    return (
+      <span className="checked-in">
+        Check-in <time dateTime={checkedInAt}>{formatTime(checkedInAt)}</time>
+      </span>
+    );
+  }
 
   return (
     <form action={checkInAction.bind(null, eventId, id)}>
-      <button className="button">Check-in yap</button>
+      <button className="button" aria-label={`${fullName} için check-in yap`}>
+        Check-in yap
+      </button>
     </form>
   );
 }
 
 function CancelCell({ registration }: { registration: Registration }) {
-  const { id, eventId, checkedInAt } = registration;
+  const { id, eventId, fullName, checkedInAt } = registration;
   if (checkedInAt) return null;
 
   return (
     <form action={cancelRegistrationAction.bind(null, eventId, id)}>
-      <button className="button">İptal et</button>
+      <CancelButton fullName={fullName} />
     </form>
   );
 }
