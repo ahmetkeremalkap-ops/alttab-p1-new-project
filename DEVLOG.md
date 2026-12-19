@@ -24,6 +24,35 @@ MCP sunucusu `npx` bulamadığı için başlayamıyordu.
 
 ## Görev kayıtları
 
+### #1415 — Tasarımı düzelt ✅ (commit'ler `829fc1f`, `8342d2d`, `7f6f818`)
+
+**Ne yapıldı:** Arayüz yeni bir görsel kimlikle yeniden düzenlendi; iş 3 adımda,
+her adım ayrı commit olarak yapıldı.
+
+**Neden:** Açıklama kutusu stilsizdi, "İptal et" ile "Check-in yap" aynı mavi
+butondu ve onay sormuyordu, doluluk listede görünmüyordu, detay sayfası tek
+uzun kolondu ve mobilde katılımcı tablosu taşıyordu.
+
+**Nasıl çözüldü:**
+
+1. **Tasarım temeli:** `globals.css`'te renk/font değişkenleri (lacivert,
+   yeşil, check-in sarısı), `next/font` ile Atkinson Hyperlegible (gövde) ve
+   Bricolage Grotesque (başlık), `button--light`/`button--danger` türleri,
+   `textarea` ve `:focus-visible` stilleri; yeni etkinlik formu panelde,
+   404 sayfasına geri linki.
+2. **Liste ve özet:** Ana sayfa tablo yerine tarih kutusu + doluluk çubuğu +
+   `EventBadges` (Bugün / Dolu / Son N yer / Geçti). `SummaryCard` kayıtlı ve
+   check-in yapanı tek `CapacityMeter` çubuğunda gösteriyor.
+   `format.ts`'e `formatDateParts` ve `todayDate` eklendi.
+3. **Detay sayfası:** Geri linki, iki kolon (kayıt formu + katılımcılar),
+   `AttendeeList` tablodan listeye geçti (mobilde taşmıyor), check-in saati
+   etiket olarak, iptal butonu `CancelButton` ile tehlike görünümünde ve
+   `window.confirm` onayı soruyor.
+
+- İş kuralı, SQL ve API'ye dokunulmadı. 68/68 test, lint, typecheck, build
+  yeşil; 1280px ve 375px'te ekran kontrolü yapıldı.
+- Not: Fontlar build sırasında Google Fonts'tan indirilir (internet gerekir).
+
 ### #337 — Kontenjan dolu mesajını netleştir ✅ (commit `5530518`)
 
 **Ne yapıldı:** `"Kontenjan doldu."` mesajı `"Bu etkinliğin kontenjanı doldu, yeni
