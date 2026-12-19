@@ -7,7 +7,10 @@ export type RawInput = Record<string, unknown>;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
-export function validateEvent(raw: RawInput): Result<EventInput> {
+export function validateEvent(
+  raw: RawInput,
+  today: string = currentDate(),
+): Result<EventInput> {
   const title = toText(raw.title);
   const date = toText(raw.date);
   const location = toText(raw.location);
@@ -15,7 +18,11 @@ export function validateEvent(raw: RawInput): Result<EventInput> {
   const errors: string[] = [];
 
   if (title === "") errors.push("Başlık boş olamaz.");
-  if (!isValidDate(date)) errors.push("Geçerli bir tarih girin.");
+  if (!isValidDate(date)) {
+    errors.push("Geçerli bir tarih girin.");
+  } else if (date < today) {
+    errors.push("Etkinlik tarihi bugünden önce olamaz.");
+  }
   if (location === "") errors.push("Yer boş olamaz.");
   if (!Number.isSafeInteger(capacity) || capacity < 1) {
     errors.push("Kontenjan 1 veya daha büyük bir tam sayı olmalı.");
@@ -61,4 +68,13 @@ function isValidDate(text: string): boolean {
   if (!DATE_PATTERN.test(text)) return false;
   const date = new Date(`${text}T00:00:00Z`);
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(text);
+}
+
+// Yerel saatle bugünün tarihi, "YYYY-MM-DD". Testlerde `today` parametresiyle sabitlenebilir.
+function currentDate(): string {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
 }
