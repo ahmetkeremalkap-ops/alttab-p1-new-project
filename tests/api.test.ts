@@ -40,6 +40,26 @@ describe("/api/events", () => {
     expect(await response.json()).toMatchObject(validEvent);
   });
 
+  test("POST açıklamalı etkinlikte açıklama saklanır", async () => {
+    const body = JSON.stringify({
+      ...validEvent,
+      description: "Deneme açıklaması",
+    });
+    const response = await postEvent(postRequest(body));
+
+    expect(response.status).toBe(201);
+    expect(await response.json()).toMatchObject({
+      description: "Deneme açıklaması",
+    });
+  });
+
+  test("POST açıklamasız etkinlikte açıklama boş dizge olur", async () => {
+    const response = await postEvent(postRequest(JSON.stringify(validEvent)));
+
+    expect(response.status).toBe(201);
+    expect(await response.json()).toMatchObject({ description: "" });
+  });
+
   test("POST geçersiz kontenjanda 400 ve hata mesajı döndürür", async () => {
     const body = JSON.stringify({ ...validEvent, capacity: 0 });
     const response = await postEvent(postRequest(body));

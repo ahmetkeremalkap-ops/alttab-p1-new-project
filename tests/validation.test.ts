@@ -21,7 +21,10 @@ function registrationErrors(fields: Record<string, unknown>): string[] {
 
 describe("etkinlik doğrulama", () => {
   test("geçerli etkinlik kabul edilir", () => {
-    expect(validateEvent(validEvent)).toEqual({ ok: true, value: validEvent });
+    expect(validateEvent(validEvent)).toEqual({
+      ok: true,
+      value: { ...validEvent, description: "" },
+    });
   });
 
   test("formdan metin olarak gelen kontenjan sayıya çevrilir", () => {
@@ -72,6 +75,19 @@ describe("etkinlik doğrulama", () => {
       expect(eventErrors({ capacity })).toEqual([CAPACITY_ERROR]);
     },
   );
+
+  test.each(["", "a".repeat(500)])(
+    "açıklama kabul edilir (uzunluk: %s)",
+    (description) => {
+      expect(eventErrors({ description })).toEqual([]);
+    },
+  );
+
+  test("500 karakterden uzun açıklama reddedilir", () => {
+    expect(eventErrors({ description: "a".repeat(501) })).toEqual([
+      "Açıklama en fazla 500 karakter olabilir.",
+    ]);
+  });
 
   test("birden fazla hata birlikte döner", () => {
     expect(eventErrors({ title: "", capacity: 0 })).toEqual([
