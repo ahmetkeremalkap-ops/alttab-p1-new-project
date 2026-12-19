@@ -10,6 +10,8 @@ const EVENTS = [
     inDays: 0,
     location: "İstanbul",
     capacity: 20,
+    description:
+      "Temel yapay zeka kavramlarına giriş ve uygulamalı model eğitimi çalışması.",
     registered: 12,
     checkedIn: 5,
   },
@@ -71,8 +73,11 @@ function createAttendee(index: number) {
 
 function dateAfterDays(days: number): string {
   const date = new Date();
-  date.setUTCDate(date.getUTCDate() + days);
-  return date.toISOString().slice(0, 10);
+  date.setDate(date.getDate() + days);
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
 }
 
 // Örnek veri kurallara uymuyorsa betiği hatayla durdurur.
