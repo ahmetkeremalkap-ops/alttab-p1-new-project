@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest";
 import {
   CAPACITY_FULL_MESSAGE,
   checkIn,
+  createEvent,
   getEventDetail,
   listEvents,
   registerAttendee,
@@ -13,6 +14,7 @@ import {
   unwrap,
   setupTemporaryDatabase,
   validAttendee,
+  validEvent,
 } from "./helpers";
 
 setupTemporaryDatabase();
@@ -37,6 +39,18 @@ describe("etkinlikler", () => {
 
     const counts = listEvents().map((item) => item.registeredCount);
     expect(counts).toEqual([1, 0]);
+  });
+
+  test("geçmiş tarihli etkinlik oluşturulamaz", () => {
+    const result = createEvent(
+      { ...validEvent, date: "2030-06-01" },
+      "2030-06-02",
+    );
+    expect(result).toMatchObject({
+      ok: false,
+      reason: "invalid",
+      errors: ["Etkinlik tarihi bugünden önce olamaz."],
+    });
   });
 });
 

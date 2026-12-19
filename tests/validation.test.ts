@@ -4,9 +4,13 @@ import { validateEvent, validateRegistration } from "@/lib/validation";
 import { validAttendee, validEvent } from "./helpers";
 
 const CAPACITY_ERROR = "Kontenjan 1 veya daha büyük bir tam sayı olmalı.";
+const PAST_DATE_ERROR = "Etkinlik tarihi bugünden önce olamaz.";
 
-function eventErrors(fields: Record<string, unknown>): string[] {
-  const result = validateEvent({ ...validEvent, ...fields });
+function eventErrors(
+  fields: Record<string, unknown>,
+  today?: string,
+): string[] {
+  const result = validateEvent({ ...validEvent, ...fields }, today);
   return result.ok ? [] : result.errors;
 }
 
@@ -17,7 +21,10 @@ function registrationErrors(fields: Record<string, unknown>): string[] {
 
 describe("etkinlik doğrulama", () => {
   test("geçerli etkinlik kabul edilir", () => {
-    expect(validateEvent(validEvent)).toEqual({ ok: true, value: validEvent });
+    expect(validateEvent(validEvent)).toEqual({
+      ok: true,
+      value: { ...validEvent, description: "" },
+    });
   });
 
   test("formdan metin olarak gelen kontenjan sayıya çevrilir", () => {
@@ -45,6 +52,19 @@ describe("etkinlik doğrulama", () => {
     },
   );
 
+  test("bugünden önceki tarih reddedilir", () => {
+    expect(eventErrors({ date: "2030-06-01" }, "2030-06-02")).toEqual([
+      PAST_DATE_ERROR,
+    ]);
+  });
+
+  test.each(["2030-06-02", "2030-06-03"])(
+    "bugün ve gelecek tarih kabul edilir: %j",
+    (date) => {
+      expect(eventErrors({ date }, "2030-06-02")).toEqual([]);
+    },
+  );
+
   test("kontenjan 1 olabilir", () => {
     expect(eventErrors({ capacity: 1 })).toEqual([]);
   });
@@ -55,6 +75,19 @@ describe("etkinlik doğrulama", () => {
       expect(eventErrors({ capacity })).toEqual([CAPACITY_ERROR]);
     },
   );
+
+  test.each(["", "a".repeat(500)])(
+    "açıklama kabul edilir (uzunluk: %s)",
+    (description) => {
+      expect(eventErrors({ description })).toEqual([]);
+    },
+  );
+
+  test("500 karakterden uzun açıklama reddedilir", () => {
+    expect(eventErrors({ description: "a".repeat(501) })).toEqual([
+      "Açıklama en fazla 500 karakter olabilir.",
+    ]);
+  });
 
   test("birden fazla hata birlikte döner", () => {
     expect(eventErrors({ title: "", capacity: 0 })).toEqual([

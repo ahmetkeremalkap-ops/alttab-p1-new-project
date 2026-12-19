@@ -32,8 +32,8 @@ export function getEventDetail(eventId: number): Result<EventDetail> {
   return { ok: true, value: { event, registrations, summary } };
 }
 
-export function createEvent(raw: RawInput): Result<Event> {
-  const validation = validateEvent(raw);
+export function createEvent(raw: RawInput, today?: string): Result<Event> {
+  const validation = validateEvent(raw, today);
   if (!validation.ok) return validation;
 
   return { ok: true, value: repository.insertEvent(validation.value) };
