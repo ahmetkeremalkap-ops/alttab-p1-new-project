@@ -2,6 +2,7 @@
 import { describe, expect, test } from "vitest";
 import {
   CAPACITY_FULL_MESSAGE,
+  cancelRegistration,
   checkIn,
   createEvent,
   getEventDetail,
@@ -115,6 +116,50 @@ describe("check-in", () => {
       registered: 2,
       checkedIn: 1,
       available: 3,
+    });
+  });
+});
+
+describe("kayıt iptali", () => {
+  test("iptal edilen kayıt kalıcı olarak silinir", () => {
+    const event = addEvent();
+    const registration = addAttendee(event.id);
+
+    expect(cancelRegistration(registration.id)).toEqual({
+      ok: true,
+      value: null,
+    });
+    expect(unwrap(getEventDetail(event.id)).registrations).toEqual([]);
+  });
+
+  test("iptal edilen yer kontenjana geri döner", () => {
+    const event = addEvent({ capacity: 1 });
+    const registration = addAttendee(event.id);
+    cancelRegistration(registration.id);
+
+    expect(unwrap(getEventDetail(event.id)).summary.available).toBe(1);
+    expect(registerAttendee(event.id, validAttendee)).toMatchObject({
+      ok: true,
+    });
+  });
+
+  test("check-in yapılmış kayıt iptal edilemez", () => {
+    const event = addEvent();
+    const registration = checkIn(addAttendee(event.id).id);
+
+    expect(cancelRegistration(unwrap(registration).id)).toEqual({
+      ok: false,
+      reason: "conflict",
+      errors: ["Check-in yapılmış kayıt iptal edilemez."],
+    });
+    expect(unwrap(getEventDetail(event.id)).registrations).toHaveLength(1);
+  });
+
+  test("olmayan kayıt iptal edilemez", () => {
+    expect(cancelRegistration(999)).toEqual({
+      ok: false,
+      reason: "not_found",
+      errors: ["Kayıt bulunamadı."],
     });
   });
 });
