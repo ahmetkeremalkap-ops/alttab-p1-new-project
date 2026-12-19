@@ -1,6 +1,7 @@
 // İş kurallarının testleri: listeleme, kontenjan ve check-in.
 import { describe, expect, test } from "vitest";
 import {
+  CAPACITY_FULL_MESSAGE,
   checkIn,
   getEventDetail,
   listEvents,
@@ -61,7 +62,7 @@ describe("katılımcı kaydı", () => {
     expect(registerAttendee(event.id, validAttendee)).toEqual({
       ok: false,
       reason: "conflict",
-      errors: ["Kontenjan doldu."],
+      errors: [CAPACITY_FULL_MESSAGE],
     });
     expect(unwrap(getEventDetail(event.id)).registrations).toHaveLength(1);
   });
